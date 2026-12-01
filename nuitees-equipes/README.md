@@ -1,14 +1,18 @@
-# Nuitées Équipes
+# Nuitées Équipes · Recherche rapide
 
-Application web pour trouver, à la dernière minute, des logements pour les équipes de chauffeurs (2 chambres, boîte à clés ou réception 24h/24, parking, ≤ 130 € la nuit).
+Page ouverte à tous, sans compte : https://ozultd-sz.github.io/nuitees-equipes/
 
-## Version en service
+On saisit le lieu, la date, le nombre de nuits et d'équipes. La page prépare des recherches déjà filtrées (parking, 2 chambres, budget 130 € par équipe et par nuit) :
 
-L'application qui fonctionne est hébergée sur claude.ai :
+- Booking, appartements (priorité)
+- Airbnb, logements entiers 2 chambres (priorité)
+- ibis sur Booking, et ibis sur Google Maps pour les distances (partenaire)
+- Accor, tous les hôtels du groupe (partenaire)
+- Booking, tous logements triés par distance
+
+Aucune donnée n'est envoyée : tout se passe dans le navigateur. Seul le dernier lieu saisi est retenu sur l'appareil.
+
+## Version complète
+
+La version où Claude cherche, vérifie et trie les logements, avec suivi des demandes et des réservations, reste sur claude.ai (compte claude.ai nécessaire) :
 https://claude.ai/artifact/StQ2tt8CpiHLzAHafRREQR
-
-## À propos de ce dossier
-
-Ce dossier est une **sauvegarde du code** (`index.html`). Ouverte depuis GitHub Pages, la page s'affiche, mais elle ne peut ni enregistrer de demande ni recevoir de résultats : la base de données des demandes (`window.claude.use("db")`) et le lancement de la recherche par Claude n'existent que sur claude.ai.
-
-Pour la faire tourner ailleurs, il faudrait remplacer ces appels par une base de données à soi (Supabase, Firebase…) et un service de recherche.
