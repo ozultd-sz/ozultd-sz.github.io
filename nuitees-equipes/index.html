@@ -1,0 +1,433 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Nuitées Équipes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1f4fa3">
+<meta name="apple-mobile-web-app-title" content="Nuitées">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: app shell — sticky top bar, one view at a time (Nouvelle / Demandes / Installer), bottom tab bar on phones, top tabs on desktop */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16213a; --muted:#5b6780; --line:#dbe1ea;
+  --accent:#1f4fa3; --accent-ink:#ffffff; --accent-soft:#e3ecfb; --accor:#9a5b00; --accor-bg:#fff1dc;
+  --ok:#17794a; --ok-bg:#e2f4ea; --wait:#8a5a00; --wait-bg:#fdf0d5; --run:#1f4fa3; --run-bg:#e3ecfb; --err:#b3261e; --err-bg:#fde7e5;
+  --done:#4a3a8c; --done-bg:#ece8fb;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --surface:#172034; --ink:#e7ecf5; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7ea6f0; --accent-ink:#0f1522; --accent-soft:#1d2c4d; --accor:#f0b45c; --accor-bg:#3a2a12;
+  --ok:#6fd3a0; --ok-bg:#163527; --wait:#f0c060; --wait-bg:#3a2e12; --run:#9dbcf5; --run-bg:#1d2c4d; --err:#ff8a80; --err-bg:#3a1a18;
+  --done:#c4b5ff; --done-bg:#2a2350; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --surface:#172034; --ink:#e7ecf5; --muted:#9aa6bd; --line:#2a3550;
+  --accent:#7ea6f0; --accent-ink:#0f1522; --accent-soft:#1d2c4d; --accor:#f0b45c; --accor-bg:#3a2a12;
+  --ok:#6fd3a0; --ok-bg:#163527; --wait:#f0c060; --wait-bg:#3a2e12; --run:#9dbcf5; --run-bg:#1d2c4d; --err:#ff8a80; --err-bg:#3a1a18;
+  --done:#c4b5ff; --done-bg:#2a2350; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{max-width:980px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:14px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px}
+.brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand b{font-family:var(--display);font-size:18px;font-weight:700}
+.brand span{font-size:12px;color:var(--muted)}
+.conn{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok)} .dot.off{background:var(--err)}
+.tabs-top{display:flex;gap:4px;margin-left:18px}
+.tabs-top a{padding:7px 12px;border-radius:7px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.tabs-top a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.badge{font-family:var(--mono);font-size:11px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ok);color:var(--surface);display:inline-grid;place-items:center}
+.badge[hidden]{display:none!important}
+
+/* bottom nav (phones) */
+.tabs-bot{display:none}
+@media (max-width:720px){
+  .tabs-top{display:none}
+  .tabs-bot{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .tabs-bot a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 9px;color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;position:relative}
+  .tabs-bot a svg{width:22px;height:22px}
+  .tabs-bot a[aria-current="page"]{color:var(--accent)}
+  .tabs-bot .badge{position:absolute;top:4px;left:calc(50% + 6px)}
+  main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+}
+
+main{max-width:980px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.view{display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(24px,4vw,30px);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:19px;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:65ch}
+.criteria{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--surface)}
+
+/* form */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.f-wide{grid-column:1/-1}
+@media (max-width:560px){form{grid-template-columns:1fr 1fr}}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-width:0;width:100%;text-transform:none;letter-spacing:0}
+textarea{resize:vertical;min-height:64px}
+.stepper{display:flex;align-items:stretch}
+.stepper input{text-align:center;border-radius:0;border-left:0;border-right:0;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.stepper button{width:42px;flex:none;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:18px;font-weight:500}
+.stepper button:first-child{border-radius:8px 0 0 8px}.stepper button:last-child{border-radius:0 8px 8px 0}
+.datechips{display:flex;gap:6px;flex-wrap:wrap}
+.datechips button{font-size:13px;padding:5px 11px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:999px;font-weight:500}
+.datechips button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid transparent}
+.primary{background:var(--accent);color:var(--accent-ink);padding:13px 18px;font-size:16px}
+.primary:disabled{opacity:.6;cursor:wait}
+.msg{margin:0;font-size:14px;color:var(--muted)}
+.msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
+.timing{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--muted);margin:0}
+.timing svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--accent)}
+
+/* list */
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.filters button{flex:none;font-size:13.5px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-weight:600}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.filters .n{font-family:var(--mono);font-size:12px;opacity:.8;margin-left:4px}
+.list{display:flex;flex-direction:column;gap:14px}
+.req{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.req-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px 16px;background:none;border:0;border-radius:0;text-align:left;color:inherit;width:100%;font-weight:400}
+.req-title{font-family:var(--display);font-weight:600;font-size:18px;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;flex:none}
+.s-attente{background:var(--wait-bg);color:var(--wait)} .s-cours{background:var(--run-bg);color:var(--run)} .s-ok{background:var(--ok-bg);color:var(--ok)} .s-done{background:var(--done-bg);color:var(--done)}
+.req-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.req-body[hidden]{display:none!important}
+.snote{font-size:13.5px;margin:0;padding:8px 11px;border-radius:8px;background:var(--bg);color:var(--muted)}
+.snote b{color:var(--ink);font-weight:600}
+
+.res{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.r{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:12px 14px;border-top:1px solid var(--line);min-width:0}
+.r:first-child{border-top:0}
+.r.booked{background:var(--ok-bg)}
+.r-name{font-weight:600;overflow-wrap:anywhere}
+.r-sub{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+.r-price{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:17px;text-align:right;white-space:nowrap}
+.r-price small{display:block;font-family:var(--body);font-size:11.5px;color:var(--muted)}
+.r-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12px;padding:2px 8px;border-radius:5px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.tag.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tag.warn{background:var(--wait-bg);color:var(--wait);border-color:transparent;font-weight:600}
+.tag.accor{background:var(--accor-bg);color:var(--accor);border-color:transparent;font-weight:600}
+.tag.chk{background:var(--err-bg);color:var(--err);border-color:transparent}
+.r-rem{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}
+.r-act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+a.book{background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:8px}
+.ghost{background:transparent;color:var(--muted);border-color:var(--line);padding:7px 12px;font-size:13.5px}
+.ghost.on{color:var(--ok);border-color:var(--ok)}
+.danger{background:var(--err);color:#fff;padding:7px 12px;font-size:13.5px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
+.quick span{color:var(--muted)}
+.quick a{color:var(--accent);font-weight:500;text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:7px}
+.foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.foot div{display:flex;gap:8px;flex-wrap:wrap}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:26px 18px;color:var(--muted);text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty a{color:var(--accent);font-weight:600}
+
+/* install */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.steps .card{display:flex;flex-direction:column;gap:8px}
+.steps h3{font-family:var(--display);font-size:16px;margin:0;font-weight:600}
+.steps ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.how{font-size:13.5px;color:var(--muted);margin:0;max-width:70ch}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.copyrow code{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);padding:6px 9px;border-radius:7px;overflow-wrap:anywhere;min-width:0;flex:1}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .18s ease-out both}@keyframes in{from{transform:translateY(3px)}to{transform:none}}}
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9l9-5 9 5v11"/><path d="M9 20v-6h6v6"/><circle cx="17.5" cy="6.5" r="0" /></svg></div>
+    <div class="brand"><b>Nuitées Équipes</b><span>Logements chauffeurs · dernière minute</span></div>
+    <nav class="tabs-top" aria-label="Sections">
+      <a href="#nouvelle" data-v="nouvelle">Nouvelle demande</a>
+      <a href="#demandes" data-v="demandes">Demandes <span class="badge" data-badge hidden></span></a>
+      <a href="#installer" data-v="installer">Installer</a>
+    </nav>
+    <div class="conn" id="conn"><span class="dot" id="dot"></span><span id="connTxt">Connexion…</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- NOUVELLE -->
+  <section class="view" id="v-nouvelle">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h1>Où dorment les équipes ce soir ?</h1>
+      <p class="lede">Saisissez le lieu donné par le chauffeur. Claude cherche les logements et la liste arrive dans « Demandes », avec prix, distance et lien de réservation.</p>
+    </div>
+    <div class="card">
+      <form id="f" novalidate>
+        <label class="f-wide" for="lieu">Lieu (ville, zone ou adresse)
+          <input id="lieu" name="lieu" autocomplete="off" placeholder="ex. Châteauroux, ZI Le Buxerioux" required>
+        </label>
+        <label class="f-wide" for="date">Arrivée
+          <input id="date" name="date" type="date" required>
+          <span class="datechips" id="datechips">
+            <button type="button" data-d="0" aria-pressed="true">Ce soir</button>
+            <button type="button" data-d="1" aria-pressed="false">Demain</button>
+          </span>
+        </label>
+        <label for="nuits">Nuits
+          <span class="stepper"><button type="button" data-step="-1" aria-label="Une nuit de moins">−</button><input id="nuits" name="nuits" type="number" min="1" max="14" value="1" inputmode="numeric"><button type="button" data-step="1" aria-label="Une nuit de plus">+</button></span>
+        </label>
+        <label for="equipes">Équipes (2 pers.)
+          <span class="stepper"><button type="button" data-step="-1" aria-label="Une équipe de moins">−</button><input id="equipes" name="equipes" type="number" min="1" max="5" value="1" inputmode="numeric"><button type="button" data-step="1" aria-label="Une équipe de plus">+</button></span>
+        </label>
+        <label for="rayon">Rayon de départ
+          <span class="stepper"><button type="button" data-step="-20" aria-label="Rayon plus petit">−</button><input id="rayon" name="rayon" type="number" min="20" max="100" step="20" value="20" inputmode="numeric"><button type="button" data-step="20" aria-label="Rayon plus grand">+</button></span>
+        </label>
+        <label class="f-wide" for="note">Note pour la recherche (facultatif)
+          <textarea id="note" name="note" placeholder="ex. arrivée après 22h, camion 19 t, éviter le centre-ville"></textarea>
+        </label>
+        <button class="primary f-wide" id="go" type="submit">Lancer la recherche</button>
+        <p class="msg f-wide" id="msg" role="status"></p>
+      </form>
+    </div>
+    <p class="timing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Toutes les demandes sont traitées immédiatement : dès que vous appuyez sur « Lancer la recherche », Claude démarre la recherche et la liste arrive dans « Demandes » en quelques minutes. Un passage automatique toutes les heures rattrape toute demande qui n'aurait pas pu partir.</span></p>
+    <div class="criteria" aria-label="Critères appliqués">
+      <span class="chip">2 chambres ou appart. 2 ch.</span><span class="chip">Boîte à clés ou réception 24h/24</span><span class="chip">Parking</span><span class="chip">≤ 130 € / nuit au total</span><span class="chip">Rayon 20 km, puis +20 km</span><span class="chip">Hôtels Accor toujours listés</span><span class="chip">Jamais Formule 1 / Première Classe</span>
+    </div>
+  </section>
+
+  <!-- DEMANDES -->
+  <section class="view" id="v-demandes" hidden>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h1>Demandes</h1>
+      <p class="lede">Ouvrez une demande pour voir la liste. Marquez l'établissement réservé une fois la réservation faite.</p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filtrer par statut"></div>
+    <div class="list" id="list"><div class="empty">Chargement des demandes…</div></div>
+  </section>
+
+  <!-- INSTALLER -->
+  <section class="view" id="v-installer" hidden>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h1>Installer l'application</h1>
+      <p class="lede">Ajoutez Nuitées Équipes à l'écran d'accueil du téléphone ou au bureau de l'ordinateur. Elle s'ouvre alors en un geste, comme une application. Il faut rester connecté à son compte claude.ai.</p>
+    </div>
+    <div class="card copyrow">
+      <code id="appUrl">https://claude.ai/artifact/StQ2tt8CpiHLzAHafRREQR</code>
+      <button class="ghost" id="copy" type="button">Copier le lien</button>
+    </div>
+    <div class="steps">
+      <div class="card"><h3>iPhone / iPad (Safari)</h3><ol><li>Ouvrez le lien ci-dessus dans Safari.</li><li>Touchez le bouton Partager (carré avec flèche).</li><li>Choisissez « Sur l'écran d'accueil ».</li><li>Nommez-la « Nuitées » puis « Ajouter ».</li></ol></div>
+      <div class="card"><h3>Android (Chrome)</h3><ol><li>Ouvrez le lien dans Chrome.</li><li>Touchez le menu ⋮ en haut à droite.</li><li>Choisissez « Ajouter à l'écran d'accueil ».</li><li>Confirmez avec « Ajouter ».</li></ol></div>
+      <div class="card"><h3>Ordinateur</h3><ol><li>Dans Chrome ou Edge : menu ⋮ › « Caster, enregistrer et partager » › « Créer un raccourci », cochez « Ouvrir dans une fenêtre ».</li><li>Ou bien : ajoutez le lien aux favoris.</li><li>Dans claude.ai, la page peut aussi être épinglée dans la barre latérale.</li></ol></div>
+    </div>
+    <p class="how">La secrétaire a besoin d'un accès « Contributeur » à cette page pour envoyer des demandes et marquer les réservations. Les listes se mettent à jour d'elles-mêmes, sans recharger.</p>
+  </section>
+</main>
+
+<nav class="tabs-bot" aria-label="Sections">
+  <a href="#nouvelle" data-v="nouvelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nouvelle</a>
+  <a href="#demandes" data-v="demandes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Demandes<span class="badge" data-badge hidden></span></a>
+  <a href="#installer" data-v="installer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Installer</a>
+</nav>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const form=$("#f"), msg=$("#msg"), list=$("#list"), go=$("#go"), filters=$("#filters");
+  let db=null, canWrite=true, confirmId=null, last=[], open=new Set(), filter="toutes", first=true;
+
+  /* ---------- navigation ---------- */
+  const VIEWS=["nouvelle","demandes","installer"];
+  function show(){
+    let v=(location.hash||"").slice(1); if(!VIEWS.includes(v)) v="nouvelle";
+    VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v});
+    $$("[data-v]").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show); show();
+
+  /* ---------- dates ---------- */
+  const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const today=()=>iso(new Date());
+  function addDays(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)}
+  function fmtDate(s){try{return new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}catch(e){return s}}
+  function fmtAgo(s){if(!s)return"";const m=Math.round((Date.now()-new Date(s))/60000);if(isNaN(m))return"";if(m<1)return"à l'instant";if(m<60)return`il y a ${m} min`;const h=Math.round(m/60);if(h<24)return`il y a ${h} h`;return new Date(s).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
+  const dateIn=$("#date"); dateIn.value=today();
+  function syncChips(){$$("#datechips button").forEach(b=>b.setAttribute("aria-pressed",String(dateIn.value===addDays(today(),+b.dataset.d))))}
+  $("#datechips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;dateIn.value=addDays(today(),+b.dataset.d);syncChips()});
+  dateIn.addEventListener("change",syncChips);
+  $$(".stepper").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=s.querySelector("input");const v=(parseInt(i.value,10)||0)+(+b.dataset.step);i.value=Math.max(+i.min,Math.min(+i.max,v))}));
+
+  /* ---------- helpers ---------- */
+  function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+  function safeUrl(u){try{const x=new URL(u);return (x.protocol==="https:"||x.protocol==="http:")?x.href:null}catch(e){return null}}
+  function slug(s){return s.split(",")[0].trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+  function quickLinks(r){
+    const n=r.nuits||1,out=addDays(r.date,n),q=encodeURIComponent(r.lieu);
+    const booking=`https://www.booking.com/searchresults.fr.html?ss=${q}&checkin=${r.date}&checkout=${out}&group_adults=2&no_rooms=2&group_children=0&nflt=${encodeURIComponent("price=EUR-min-130-1;hotelfacility=2")}`;
+    const airbnb=`https://www.airbnb.fr/s/${q}/homes?checkin=${r.date}&checkout=${out}&adults=2&min_bedrooms=2&price_max=130&amenities%5B%5D=9`;
+    const accor=`https://all.accor.com/ssr/app/accor/hotels/${slug(r.lieu)}/index.fr.shtml?dateIn=${r.date}&nights=${n}`;
+    return `<div class="quick"><span>Recherche rapide :</span><a href="${booking}" target="_blank" rel="noopener">Booking</a><a href="${airbnb}" target="_blank" rel="noopener">Airbnb</a><a href="${accor}" target="_blank" rel="noopener">Accor</a></div>`;
+  }
+  const STAT={en_attente:["En attente","s-attente"],en_cours:["Recherche en cours","s-cours"],traitee:["Liste prête","s-ok"],reservee:["Réservé","s-done"]};
+  const FILT=[["toutes","Toutes",()=>true],["traitee","Prêtes",r=>r.statut==="traitee"],["attente","En attente",r=>r.statut==="en_attente"||r.statut==="en_cours"],["reservee","Réservées",r=>r.statut==="reservee"]];
+
+  function isSingle(x){const c=((x.config||"")+" "+(x.type||"")+" "+(x.remarque||"")).toLowerCase();return /1 chambre|lits s[ée]par/.test(c)&&!/2 chambres/.test(c)}
+  function results(r){
+    const res=r.resultats||[]; if(!res.length) return "";
+    const order=res.map((x,i)=>({x,i})).sort((a,b)=>(a.x.distanceKm??999)-(b.x.distanceKm??999));
+    return `<div class="res">${order.map(({x,i})=>{
+      const u=safeUrl(x.lien), single=isSingle(x), toCheck=/v[ée]rifier/i.test((x.prixNuit??"")+" "+(x.remarque||"")+" "+(x.dispo||""));
+      const tags=[
+        x.distanceKm!=null?`<span class="tag num">${esc(x.distanceKm)} km</span>`:"",
+        x.config?`<span class="tag ${single?"warn":""}">${esc(x.config)}</span>`:(single?`<span class="tag warn">1 chambre, lits séparés</span>`:""),
+        x.acces?`<span class="tag">${esc(x.acces)}</span>`:"",
+        x.parking?`<span class="tag">P · ${esc(x.parking)}</span>`:"",
+        x.accor?`<span class="tag accor">Accor partenaire</span>`:"",
+        toCheck?`<span class="tag chk">Prix à vérifier</span>`:"",
+        (parseFloat(x.prixNuit)>130)?`<span class="tag chk">+${Math.round(parseFloat(x.prixNuit)-130)} € au-dessus du budget</span>`:""
+      ].join("");
+      const price=x.prixNuit!=null&&x.prixNuit!==""?`${esc(x.prixNuit)}${/€/.test(x.prixNuit)?"":" €"}`:"—";
+      const act=[
+        u?`<a class="book" href="${esc(u)}" target="_blank" rel="noopener">Réserver ↗</a>`:"",
+        canWrite?`<button class="ghost ${x.reserve?"on":""}" data-act="book" data-id="${esc(r.id)}" data-i="${i}">${x.reserve?"✓ Réservé":"Marquer réservé"}</button>`:(x.reserve?`<span class="tag">✓ Réservé</span>`:"")
+      ].join("");
+      return `<div class="r ${x.reserve?"booked":""}">
+        <div style="min-width:0"><span class="r-name">${esc(x.nom)}</span><span class="r-sub">${esc(x.type||"")}${x.adresse?" · "+esc(x.adresse):""}</span></div>
+        <div class="r-price">${price}<small>la nuit, total</small></div>
+        <div class="r-tags">${tags}</div>
+        ${x.remarque?`<p class="r-rem">${esc(x.remarque)}</p>`:""}
+        ${act?`<div class="r-act">${act}</div>`:""}
+      </div>`}).join("")}</div>`;
+  }
+
+  function renderFilters(){
+    filters.innerHTML=FILT.map(([k,l,f])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l}<span class="n">${last.filter(f).length}</span></button>`).join("");
+    const ready=last.filter(r=>r.statut==="traitee").length;
+    $$("[data-badge]").forEach(b=>{b.textContent=ready;b.hidden=!ready});
+  }
+  filters.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;render()});
+
+  function render(){
+    renderFilters();
+    const f=FILT.find(x=>x[0]===filter)[2], rows=last.filter(f);
+    if(!last.length){list.innerHTML='<div class="empty">Aucune demande pour l\'instant.<a href="#nouvelle">Créer la première demande</a></div>';return}
+    if(!rows.length){list.innerHTML='<div class="empty">Aucune demande dans ce filtre.</div>';return}
+    list.innerHTML=rows.map(r=>{
+      const [lbl,cls]=STAT[r.statut]||STAT.en_attente, n=r.nuits||1, eq=r.equipes||1, isOpen=open.has(r.id), nb=(r.resultats||[]).length;
+      const del=!canWrite?"":(confirmId===r.id
+        ?`<button class="ghost" data-act="cancel">Annuler</button><button class="danger" data-act="del" data-id="${esc(r.id)}">Confirmer la suppression</button>`
+        :`<button class="ghost" data-act="ask" data-id="${esc(r.id)}">Supprimer</button>`);
+      const close=!canWrite?"":(r.statut==="traitee"?`<button class="ghost" data-act="close" data-id="${esc(r.id)}">Clôturer (réservation faite)</button>`:(r.statut==="reservee"?`<button class="ghost" data-act="reopen" data-id="${esc(r.id)}">Rouvrir</button>`:""));
+      return `<article class="req">
+        <button class="req-head" data-act="toggle" data-id="${esc(r.id)}" aria-expanded="${isOpen}">
+          <div style="min-width:0;display:flex;flex-direction:column;gap:2px"><p class="req-title">${esc(r.lieu)}</p>
+          <span class="meta">${esc(fmtDate(r.date))} · ${n} nuit${n>1?"s":""}${eq>1?` · ${eq} équipes`:""}${nb?` · ${nb} logement${nb>1?"s":""}`:""}</span>
+          <span class="meta">${esc(fmtAgo(r.creeLe))}</span></div>
+          <span class="pill ${cls}">${lbl}</span>
+        </button>
+        <div class="req-body" ${isOpen?"":"hidden"}>
+          ${r.note?`<p class="snote"><b>Note :</b> ${esc(r.note)}</p>`:""}
+          ${results(r)}
+          ${r.commentaire?`<p class="snote"><b>Claude :</b> ${esc(r.commentaire)}</p>`:""}
+          ${!nb&&(r.statut==="en_attente"||r.statut==="en_cours")?`<p class="snote">Recherche en cours de lancement : la liste arrivera ici dans quelques minutes. En attendant, les liens ci-dessous ouvrent une recherche déjà filtrée.</p>`:""}
+          ${quickLinks(r)}
+          ${(del||close)?`<div class="foot"><div>${close}</div><div>${del}</div></div>`:""}
+        </div>
+      </article>`}).join("");
+  }
+
+  async function upd(id,data,btn){
+    if(!db)return; if(btn)btn.disabled=true;
+    try{await db.collection("demandes").doc(id).update(data)}
+    catch(err){alertMsg("Modification impossible : "+((err&&err.message)||"réessayez dans quelques secondes."))}
+    finally{if(btn)btn.disabled=false}
+  }
+  function alertMsg(t){const p=document.createElement("p");p.className="msg err";p.textContent=t;list.prepend(p);setTimeout(()=>p.remove(),6000)}
+
+  list.addEventListener("click",async e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    const act=b.dataset.act, id=b.dataset.id, r=last.find(x=>x.id===id);
+    if(act==="toggle"){open.has(id)?open.delete(id):open.add(id);render()}
+    else if(act==="ask"){confirmId=id;render()}
+    else if(act==="cancel"){confirmId=null;render()}
+    else if(act==="del"&&db){b.disabled=true;try{await db.collection("demandes").doc(id).delete()}catch(err){alertMsg("Suppression impossible : "+((err&&err.message)||"erreur"))}confirmId=null}
+    else if(act==="book"&&r){const res=(r.resultats||[]).map(x=>Object.assign({},x));const i=+b.dataset.i;if(!res[i])return;res[i].reserve=!res[i].reserve;await upd(id,{resultats:res},b)}
+    else if(act==="close"&&r){await upd(id,{statut:"reservee",clotureLe:new Date().toISOString()},b)}
+    else if(act==="reopen"&&r){await upd(id,{statut:"traitee"},b)}
+  });
+
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const lieu=$("#lieu").value.trim(), date=dateIn.value;
+    const nuits=Math.max(1,Math.min(14,parseInt($("#nuits").value,10)||1));
+    const equipes=Math.max(1,Math.min(5,parseInt($("#equipes").value,10)||1));
+    const rayonKm=Math.max(20,Math.min(100,parseInt($("#rayon").value,10)||20));
+    const note=$("#note").value.trim();
+    if(!lieu||!date){msg.textContent="Indiquez un lieu et une date d'arrivée.";msg.className="msg err";return}
+    if(!db){msg.textContent="La liste partagée n'est pas joignable. Vérifiez que vous êtes connecté à claude.ai, puis réessayez.";msg.className="msg err";return}
+    go.disabled=true; msg.className="msg"; msg.textContent="Envoi…";
+    try{
+      const doc={lieu,date,nuits,equipes,rayonKm,statut:"en_attente",creeLe:new Date().toISOString(),resultats:[]};
+      if(note) doc.note=note;
+      const ref=await db.collection("demandes").add(doc);
+      if(ref&&ref.id) open.add(ref.id);
+      msg.textContent=`Demande enregistrée pour ${lieu}. Lancement de la recherche…`; msg.className="msg ok";
+      const fired=await fireNow(ref&&ref.id, lieu, date);
+      msg.textContent = fired
+        ? `Recherche lancée pour ${lieu}. La liste arrive dans « Demandes » d'ici quelques minutes.`
+        : `Demande enregistrée pour ${lieu}. Le lancement direct n'a pas pu se faire depuis cet appareil : la recherche partira au prochain passage automatique (dans l'heure).`;
+      msg.className = fired ? "msg ok" : "msg";
+      $("#lieu").value=""; $("#note").value="";
+      setTimeout(()=>{filter="toutes";location.hash="demandes"},900);
+    }catch(err){
+      if(err&&(err.code==="invalid_argument"||err.code==="permission_denied"||err.code==="not_granted")){canWrite=false;msg.textContent="Votre accès est en lecture seule. Demandez un accès « Contributeur » à cette page.";}
+      else msg.textContent="Envoi impossible pour le moment. Réessayez dans quelques secondes.";
+      msg.className="msg err";
+    }finally{go.disabled=false}
+  });
+
+  $("#copy").addEventListener("click",async e=>{
+    const t=$("#appUrl").textContent;
+    try{await navigator.clipboard.writeText(t);e.target.textContent="Lien copié"}
+    catch(err){const r=document.createRange();r.selectNodeContents($("#appUrl"));const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent="Lien sélectionné, copiez-le"}
+    setTimeout(()=>e.target.textContent="Copier le lien",2500);
+  });
+
+  /* lancement immédiat de la recherche par Claude */
+  const TRIGGER="trig_01EDcneZ514xLX9g1fgHr3eM";
+  async function fireNow(id,lieu,date){
+    try{
+      const mcp=window.claude?await window.claude.use("mcp"):null;
+      if(!mcp) return false;
+      await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:TRIGGER,text:`Nouvelle demande envoyée depuis l'application (id ${id||"?"}, ${lieu}, arrivée ${date}). Traite-la en priorité, puis les autres demandes en attente.`},{cache:false});
+      return true;
+    }catch(e){return false}
+  }
+
+  function conn(state,txt){$("#dot").className="dot "+state;$("#connTxt").textContent=txt}
+  (async()=>{
+    db = window.claude ? await window.claude.use("db") : null;
+    if(!db){conn("off","Hors ligne");list.innerHTML='<div class="empty">La liste partagée n\'est pas disponible ici. Ouvrez l\'application connecté à claude.ai.</div>';renderFilters();return}
+    try{const user=await window.claude.use("user");const w=user&&user.can?await user.can("data.write"):null;if(w===false){canWrite=false;go.disabled=true;msg.textContent="Accès en lecture seule : vous pouvez consulter les listes mais pas envoyer de demande.";}}catch(e){}
+    let timer=setTimeout(()=>{conn("off","Réseau lent");if(!last.length)list.innerHTML='<div class="empty">La liste met du temps à répondre. Vérifiez votre connexion.</div>'},10000);
+    db.collection("demandes").orderBy("creeLe","desc").limit(60).onSnapshot(snap=>{
+      clearTimeout(timer); conn("on","À jour");
+      const prev=new Map(last.map(r=>[r.id,r.statut]));
+      last=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+      // ouvrir automatiquement une demande dont la liste vient d'arriver
+      last.forEach(r=>{if(r.statut==="traitee"&&(first?false:prev.get(r.id)!=="traitee"))open.add(r.id)});
+      first=false; render();
+    },err=>{clearTimeout(timer);conn("off","Déconnecté");list.innerHTML='<div class="empty">Impossible de charger les demandes pour le moment. Rechargez l\'application.</div>'});
+  })();
+})();
+</script>
+
+</body></html>
